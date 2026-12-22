@@ -1,0 +1,1 @@
+# noryq-location
