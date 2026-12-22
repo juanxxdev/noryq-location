@@ -1,529 +1,723 @@
 
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b1110">
-  <title>NORYQ — Stay connected</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>NORYQ — Stay Connected</title>
 
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css" rel="stylesheet">
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-
     :root {
-      --bg:#0b1110;
-      --panel:#111a17;
-      --panel2:#17221e;
-      --line:#25342e;
-      --green:#19b982;
-      --green2:#087b58;
-      --white:#f4f8f5;
-      --muted:#91a39a;
-      --gold:#d8b477;
+      --green: #20ad72;
+      --green-dark: #16875a;
+      --bg: #ffffff;
+      --surface: #f7f9f8;
+      --text: #19231e;
+      --muted: #89938e;
+      --border: #edf0ee;
+      --shadow: 0 5px 25px rgba(20,40,30,.07);
     }
 
-    * { box-sizing:border-box; margin:0; padding:0; }
+    * { box-sizing: border-box; }
 
     body {
-      background:var(--bg);
-      color:var(--white);
-      font-family:'DM Sans',sans-serif;
-      overflow:hidden;
+      margin: 0;
+      font-family: "DM Sans", sans-serif;
+      color: var(--text);
+      background: var(--bg);
     }
 
-    button,input { font:inherit; }
-    button { cursor:pointer; }
+    button { font-family: inherit; cursor: pointer; }
 
     .app {
-      display:grid;
-      grid-template-columns:265px 1fr;
-      height:100dvh;
-      min-height:500px;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    .sidebar {
-      background:var(--panel);
-      border-right:1px solid var(--line);
-      padding:25px 17px;
-      display:flex;
-      flex-direction:column;
-      z-index:5;
+    .header {
+      height: 70px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: white;
+      z-index: 5;
     }
 
     .brand {
-      font-size:28px;
-      font-weight:800;
-      letter-spacing:2px;
-      padding:0 12px 30px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .brand span { color:var(--green); }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: var(--green);
+      color: white;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: 800;
+    }
 
-    .profile {
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:14px;
-      border:1px solid var(--line);
-      border-radius:15px;
-      background:var(--panel2);
-      margin-bottom:27px;
+    .brand-name {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-button {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: white;
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .content {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page {
+      display: none;
+      height: 100%;
+      overflow-y: auto;
+      background: white;
+    }
+
+    .page.active { display: block; }
+
+    /* MAPA */
+
+    #mapPage {
+      position: relative;
+      overflow: hidden;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+    }
+
+    .map-top-card {
+      position: absolute;
+      z-index: 2;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 430px;
+      margin: auto;
+      padding: 14px 16px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .map-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .map-subtitle {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .online-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: #eaf8f1;
+      padding: 8px 10px;
+      border-radius: 20px;
+    }
+
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .map-controls {
+      position: absolute;
+      z-index: 2;
+      right: 15px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .map-control {
+      width: 45px;
+      height: 45px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      font-size: 20px;
+      color: #263a30;
+    }
+
+    .maplibregl-ctrl-group {
+      border-radius: 12px !important;
+      box-shadow: var(--shadow) !important;
+    }
+
+    .maplibregl-ctrl-attrib {
+      font-size: 9px !important;
+    }
+
+    .friend-marker {
+      width: 43px;
+      height: 43px;
+      border-radius: 50%;
+      border: 3px solid white;
+      background: #dff4e9;
+      box-shadow: 0 3px 12px #0002;
+      display: grid;
+      place-items: center;
+      color: #16875a;
+      font-weight: 800;
+      font-size: 15px;
+      position: relative;
+    }
+
+    .friend-marker::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 14px;
+      width: 10px;
+      height: 10px;
+      background: #dff4e9;
+      transform: rotate(45deg);
+      z-index: -1;
+    }
+
+    .demo-label {
+      position: absolute;
+      top: 45px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #263a30;
+    }
+
+    /* PÁGINAS */
+
+    .page-content {
+      max-width: 680px;
+      margin: auto;
+      padding: 25px 20px 35px;
+    }
+
+    .page-heading {
+      font-size: 25px;
+      font-weight: 800;
+      margin: 0 0 6px;
+    }
+
+    .page-description {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 25px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 24px 0 12px;
+    }
+
+    .person-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      background: white;
     }
 
     .avatar {
-      width:39px;
-      height:39px;
-      border-radius:50%;
-      display:grid;
-      place-items:center;
-      background:#24483a;
-      color:#a5f2d0;
-      font-weight:700;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #e6f5ec;
+      color: #16875a;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
     }
 
-    .profile-name { font-size:13px; font-weight:700; }
-    .profile-status { color:var(--muted); font-size:11px; margin-top:3px; }
+    .person-info { flex: 1; min-width: 0; }
 
-    .label {
-      color:#71857a;
-      font-size:10px;
-      letter-spacing:1.6px;
-      font-weight:700;
-      padding:0 12px;
-      margin-bottom:10px;
+    .person-name {
+      font-size: 14px;
+      font-weight: 800;
     }
 
-    .nav { display:grid; gap:5px; }
-
-    .nav button {
-      background:transparent;
-      border:0;
-      color:#a4b2aa;
-      text-align:left;
-      padding:13px 14px;
-      border-radius:11px;
-      display:flex;
-      align-items:center;
-      gap:13px;
-      font-size:13px;
-      transition:.2s;
-    }
-
-    .nav button:hover,.nav button.active {
-      background:#1b3027;
-      color:#70e1b4;
-    }
-
-    .nav-icon { width:20px; font-size:17px; text-align:center; }
-
-    .sidebar-bottom { margin-top:auto; }
-
-    .privacy {
-      background:#17251e;
-      border:1px solid #284334;
-      border-radius:13px;
-      padding:14px;
-    }
-
-    .privacy strong { font-size:12px; }
-    .privacy p { color:var(--muted); font-size:11px; line-height:1.5; margin-top:6px; }
-
-    .main { position:relative; min-width:0; overflow:hidden; }
-
-    #map {
-      position:absolute;
-      inset:0;
-      background:#17251f;
-    }
-
-    .map-overlay {
-      position:absolute;
-      z-index:2;
-      pointer-events:none;
-      inset:0;
-      padding:25px;
-      display:flex;
-      flex-direction:column;
-    }
-
-    .topbar {
-      pointer-events:auto;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:15px;
-    }
-
-    .heading {
-      background:#0d1713eF;
-      border:1px solid #34463d;
-      border-radius:15px;
-      padding:14px 18px;
-      backdrop-filter:blur(15px);
-    }
-
-    .heading h1 { font-size:18px; font-weight:700; }
-    .heading p { font-size:11px; color:var(--muted); margin-top:4px; }
-
-    .search {
-      display:flex;
-      align-items:center;
-      gap:9px;
-      width:min(300px,45%);
-      padding:13px 15px;
-      background:#101a16ed;
-      border:1px solid #34463d;
-      border-radius:13px;
-      color:var(--muted);
-      backdrop-filter:blur(15px);
-    }
-
-    .search input {
-      border:0;
-      outline:0;
-      background:transparent;
-      color:white;
-      width:100%;
-      font-size:12px;
-    }
-
-    .map-tools {
-      pointer-events:auto;
-      align-self:flex-end;
-      margin-top:auto;
-      display:grid;
-      gap:9px;
-    }
-
-    .map-tool {
-      width:45px;
-      height:45px;
-      border:1px solid #3a4b42;
-      border-radius:13px;
-      color:white;
-      background:#101a16ed;
-      font-size:19px;
-      backdrop-filter:blur(15px);
-      transition:.2s;
-    }
-
-    .map-tool:hover { border-color:var(--green); color:var(--green); }
-
-    .bottom-panel {
-      pointer-events:auto;
-      position:absolute;
-      bottom:25px;
-      left:25px;
-      width:min(360px,calc(100% - 105px));
-      background:#101a16ed;
-      border:1px solid #35473d;
-      border-radius:17px;
-      padding:17px;
-      backdrop-filter:blur(18px);
-      box-shadow:0 15px 50px #0005;
-    }
-
-    .panel-heading {
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      margin-bottom:15px;
-    }
-
-    .panel-heading strong { font-size:13px; }
-    .count { color:var(--muted); font-size:11px; }
-
-    .member {
-      display:flex;
-      align-items:center;
-      gap:11px;
-      padding:10px 0;
-      border-top:1px solid #28372f;
-    }
-
-    .member .avatar { width:35px; height:35px; font-size:12px; }
-    .member-info { flex:1; }
-    .member-name { font-size:12px; font-weight:600; }
-    .member-detail { color:var(--muted); font-size:10px; margin-top:3px; }
-
-    .private-dot {
-      width:7px;
-      height:7px;
-      background:#8b9b91;
-      border-radius:50%;
+    .person-status {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 4px;
     }
 
     .streak {
-      margin-top:12px;
-      border-radius:12px;
-      background:#25251d;
-      border:1px solid #4b3b24;
-      padding:12px;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
+      color: #ed923d;
+      font-weight: 800;
+      font-size: 13px;
     }
 
-    .streak strong { color:var(--gold); font-size:13px; }
-    .streak span { font-size:11px; color:#b6a487; }
-
-    .toast {
-      position:fixed;
-      z-index:20;
-      bottom:25px;
-      left:50%;
-      transform:translate(-50%,20px);
-      opacity:0;
-      pointer-events:none;
-      background:#17251e;
-      border:1px solid #3b5948;
-      border-radius:12px;
-      padding:13px 18px;
-      font-size:12px;
-      transition:.25s;
-      box-shadow:0 10px 35px #0008;
-      width:max-content;
-      max-width:90%;
+    .chat-card {
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
     }
 
-    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .chat-info { flex: 1; }
 
-    .mobile-brand { display:none; }
-
-    @media(max-width:760px) {
-      .app { display:block; }
-      .sidebar { display:none; }
-      .main { height:100dvh; }
-      .map-overlay { padding:15px; padding-bottom:85px; }
-      .topbar { align-items:flex-start; }
-      .heading { padding:12px; }
-      .heading h1 { font-size:15px; }
-      .heading p { font-size:10px; }
-      .search { width:45px; height:43px; padding:12px; }
-      .search input { display:none; }
-      .bottom-panel {
-        bottom:14px;
-        left:14px;
-        width:calc(100% - 80px);
-        padding:13px;
-      }
-      .map-tools { margin-bottom:0; }
-      .map-tool { width:41px; height:41px; }
-      .member { padding:7px 0; }
-      .streak { padding:9px; }
-      .mobile-nav {
-        position:fixed;
-        z-index:10;
-        bottom:0;
-        left:0;
-        right:0;
-        height:67px;
-        padding-bottom:env(safe-area-inset-bottom);
-        background:#101a16f5;
-        border-top:1px solid var(--line);
-        display:flex;
-        justify-content:space-around;
-        align-items:center;
-        backdrop-filter:blur(15px);
-      }
-      .mobile-nav button {
-        border:0;
-        background:transparent;
-        color:#91a39a;
-        display:grid;
-        gap:3px;
-        justify-items:center;
-        font-size:10px;
-      }
-      .mobile-nav button.active { color:var(--green); }
-      .mobile-nav span { font-size:19px; }
-      .map-overlay { padding-bottom:85px; }
+    .chat-preview {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
     }
 
-    @media(min-width:761px) {
-      .mobile-nav { display:none; }
+    .chat-time {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .profile-card {
+      padding: 25px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+    }
+
+    .profile-avatar {
+      width: 75px;
+      height: 75px;
+      margin: auto auto 12px;
+      border-radius: 50%;
+      background: #dff4e9;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .primary-button {
+      border: 0;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .secondary-button {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      color: var(--text);
+      padding: 11px 14px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 45px 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .empty-icon {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    /* NAVEGAÇÃO */
+
+    .bottom-nav {
+      height: 72px;
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: white;
+      z-index: 5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-button {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: #9ba49f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 100%;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .nav-button .nav-icon {
+      font-size: 21px;
+      line-height: 1;
+    }
+
+    .nav-button.active {
+      color: var(--green-dark);
+    }
+
+    .nav-button.active .nav-icon {
+      transform: translateY(-2px);
+    }
+
+    @media (min-width: 850px) {
+      .app {
+        max-width: 1500px;
+        margin: auto;
+        box-shadow: 0 0 50px #00000008;
+      }
+
+      .page-content { padding-top: 40px; }
+
+      .map-top-card {
+        left: 25px;
+        right: auto;
+        width: 360px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="brand">NORYQ<span>.</span></div>
+<div class="app">
 
-      <div class="profile">
-        <div class="avatar">N</div>
-        <div>
-          <div class="profile-name">O teu perfil</div>
-          <div class="profile-status">Bem-vindo à NORYQ</div>
-        </div>
-      </div>
+  <header class="header">
+    <div class="brand">
+      <div class="brand-logo">N</div>
+      <div class="brand-name">NORYQ</div>
+    </div>
 
-      <div class="label">ESPAÇO PESSOAL</div>
-      <nav class="nav">
-        <button class="active" data-page="Mapa"><span class="nav-icon">◎</span>Mapa</button>
-        <button data-page="Círculos"><span class="nav-icon">♧</span>Círculos</button>
-        <button data-page="Atividade"><span class="nav-icon">◷</span>Atividade</button>
-        <button data-page="Streaks"><span class="nav-icon">♨</span>Streaks</button>
-      </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="notificationButton" aria-label="Notificações">♧</button>
+      <button class="icon-button" id="quickProfile" aria-label="Perfil">♙</button>
+    </div>
+  </header>
 
-      <div style="height:25px"></div>
-      <div class="label">CONTA</div>
-      <nav class="nav">
-        <button data-page="Perfil"><span class="nav-icon">◉</span>Perfil</button>
-        <button data-page="Definições"><span class="nav-icon">⚙</span>Definições</button>
-      </nav>
+  <main class="content">
 
-      <div class="sidebar-bottom">
-        <div class="privacy">
-          <strong>◈ A tua privacidade importa</strong>
-          <p>A localização só será partilhada quando autorizares. Tu controlas quem pode vê-la.</p>
-        </div>
-      </div>
-    </aside>
-
-    <main class="main">
+    <!-- MAPA -->
+    <section class="page active" id="mapPage">
       <div id="map"></div>
 
-      <div class="map-overlay">
-        <div class="topbar">
-          <div class="heading">
-            <h1>O teu mundo, mais perto.</h1>
-            <p>Bem-vindo à tua NORYQ.</p>
-          </div>
-          <div class="search">
-            <span>⌕</span>
-            <input id="searchInput" placeholder="Pesquisar um lugar...">
-          </div>
+      <div class="map-top-card">
+        <div>
+          <div class="map-title">O teu círculo</div>
+          <div class="map-subtitle">A tua rede de pessoas</div>
         </div>
-
-        <div class="map-tools">
-          <button class="map-tool" id="locate" title="A minha localização">⌖</button>
-          <button class="map-tool" id="zoomIn" title="Aumentar zoom">＋</button>
-          <button class="map-tool" id="zoomOut" title="Diminuir zoom">－</button>
+        <div class="online-status">
+          <span class="online-dot"></span>
+          Mapa ativo
         </div>
-
-        <section class="bottom-panel">
-          <div class="panel-heading">
-            <strong>O teu círculo</strong>
-            <span class="count">0 membros ativos</span>
-          </div>
-
-          <div class="member">
-            <div class="avatar">?</div>
-            <div class="member-info">
-              <div class="member-name">Ainda não tens membros</div>
-              <div class="member-detail">Convida pessoas para o teu círculo</div>
-            </div>
-            <div class="private-dot"></div>
-          </div>
-
-          <div class="streak">
-            <strong>🔥 As tuas sequências</strong>
-            <span>Começa uma conexão</span>
-          </div>
-        </section>
       </div>
 
-      <nav class="mobile-nav">
-        <button class="active" data-page="Mapa"><span>◎</span>Mapa</button>
-        <button data-page="Círculos"><span>♧</span>Círculos</button>
-        <button data-page="Atividade"><span>◷</span>Atividade</button>
-        <button data-page="Perfil"><span>◉</span>Perfil</button>
-      </nav>
-    </main>
-  </div>
+      <div class="map-controls">
+        <button class="map-control" id="locateButton" title="A minha localização">◎</button>
+      </div>
+    </section>
 
-  <div class="toast" id="toast"></div>
+    <!-- MENSAGENS -->
+    <section class="page" id="messagesPage">
+      <div class="page-content">
+        <h1 class="page-heading">Mensagens</h1>
+        <div class="page-description">Fala com as pessoas do teu círculo.</div>
 
-  <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+        <div class="empty-state">
+          <div class="empty-icon">💬</div>
+          <strong>A tua caixa de mensagens</strong><br>
+          Quando tiveres amigos na NORYQ, as tuas conversas vão aparecer aqui.
+          <br><br>
+          <button class="primary-button" onclick="showPage('friends')">Encontrar amigos</button>
+        </div>
+      </div>
+    </section>
 
-  <script>
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: 'https://tiles.openfreemap.org/styles/liberty',
-      center: [-8.61, 41.15],
-      zoom: 11,
-      pitch: 0,
-      attributionControl: true
+    <!-- AMIGOS -->
+    <section class="page" id="friendsPage">
+      <div class="page-content">
+        <h1 class="page-heading">Amigos</h1>
+        <div class="page-description">As pessoas com quem partilhas momentos.</div>
+
+        <button class="primary-button" id="addFriendButton">＋ Adicionar amigo</button>
+
+        <div class="section-label">As tuas amizades</div>
+
+        <div class="empty-state">
+          <div class="empty-icon">👥</div>
+          <strong>Ainda não tens amizades</strong><br>
+          Adiciona pessoas para começares a construir o teu círculo NORYQ.
+        </div>
+      </div>
+    </section>
+
+    <!-- PERFIL -->
+    <section class="page" id="profilePage">
+      <div class="page-content">
+        <h1 class="page-heading">Perfil</h1>
+        <div class="page-description">A tua conta e as tuas preferências.</div>
+
+        <div class="profile-card">
+          <div class="profile-avatar">N</div>
+          <div class="person-name">O meu perfil</div>
+          <div class="person-status">Bem-vindo à NORYQ</div>
+          <br>
+          <button class="secondary-button" id="editProfile">Editar perfil</button>
+        </div>
+
+        <div class="section-label">Definições</div>
+
+        <div class="person-card">
+          <div class="avatar">⌖</div>
+          <div class="person-info">
+            <div class="person-name">Privacidade</div>
+            <div class="person-status">Controla quem pode ver a tua localização.</div>
+          </div>
+        </div>
+
+        <div class="person-card">
+          <div class="avatar">🔔</div>
+          <div class="person-info">
+            <div class="person-name">Notificações</div>
+            <div class="person-status">Preferências de alertas.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-button active" data-page="map">
+      <span class="nav-icon">⌖</span>
+      <span>Mapa</span>
+    </button>
+
+    <button class="nav-button" data-page="messages">
+      <span class="nav-icon">▤</span>
+      <span>Mensagens</span>
+    </button>
+
+    <button class="nav-button" data-page="friends">
+      <span class="nav-icon">♧</span>
+      <span>Amigos</span>
+    </button>
+
+    <button class="nav-button" data-page="profile">
+      <span class="nav-icon">♙</span>
+      <span>Perfil</span>
+    </button>
+  </nav>
+
+</div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+
+<script>
+  // MAPA VETORIAL CLARO
+  const map = new maplibregl.Map({
+    container: "map",
+    style: "https://tiles.openfreemap.org/styles/positron",
+    center: [-8.61, 41.15],
+    zoom: 11,
+    maxZoom: 18
+  });
+
+  map.addControl(
+    new maplibregl.NavigationControl({ showCompass: false }),
+    "bottom-left"
+  );
+
+  map.addControl(
+    new maplibregl.AttributionControl({ compact: true }),
+    "bottom-right"
+  );
+
+  // MARCADORES APENAS DEMONSTRATIVOS
+  map.on("load", () => {
+    const examples = [
+      { name: "Amigo exemplo", initial: "A", coords: [-8.62, 41.16] },
+      { name: "Amiga exemplo", initial: "M", coords: [-8.59, 41.14] }
+    ];
+
+    examples.forEach(person => {
+      const element = document.createElement("div");
+      element.className = "friend-marker";
+      element.textContent = person.initial;
+
+      const label = document.createElement("div");
+      label.className = "demo-label";
+      label.textContent = person.name;
+      element.appendChild(label);
+
+      new maplibregl.Marker({ element })
+        .setLngLat(person.coords)
+        .addTo(map);
     });
+  });
 
-    map.addControl(new maplibregl.NavigationControl({
-      showCompass: true,
-      showZoom: false
-    }), 'bottom-right');
+  // LOCALIZAÇÃO DO PRÓPRIO UTILIZADOR
+  let myMarker = null;
 
-    let userMarker = null;
-    let toastTimer;
-
-    function notify(message) {
-      const toast = document.getElementById('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  document.getElementById("locateButton").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      alert("O teu navegador não suporta localização.");
+      return;
     }
 
-    document.getElementById('locate').addEventListener('click', () => {
-      if (!navigator.geolocation) {
-        notify('O teu navegador não suporta localização.');
-        return;
-      }
-
-      notify('A pedir autorização para aceder à tua localização...');
-
-      navigator.geolocation.getCurrentPosition(position => {
+    navigator.geolocation.getCurrentPosition(
+      position => {
         const coords = [
           position.coords.longitude,
           position.coords.latitude
         ];
 
-        if (userMarker) userMarker.remove();
+        map.flyTo({
+          center: coords,
+          zoom: 16,
+          speed: 1.2
+        });
 
-        const element = document.createElement('div');
-        element.style.cssText = `
-          width:22px;height:22px;border-radius:50%;
-          background:#19b982;border:4px solid white;
-          box-shadow:0 0 0 8px #19b98233,0 3px 15px #0008;
-        `;
+        if (myMarker) myMarker.remove();
 
-        userMarker = new maplibregl.Marker({element})
+        const element = document.createElement("div");
+        element.style.width = "20px";
+        element.style.height = "20px";
+        element.style.borderRadius = "50%";
+        element.style.background = "#20ad72";
+        element.style.border = "4px solid white";
+        element.style.boxShadow = "0 0 0 8px #20ad7240";
+
+        myMarker = new maplibregl.Marker({ element })
           .setLngLat(coords)
-          .setPopup(new maplibregl.Popup().setText('A tua localização neste dispositivo'))
           .addTo(map);
-
-        map.flyTo({center:coords, zoom:15, duration:1600});
-        notify('Localização obtida. Continua privada neste dispositivo.');
-      }, () => {
-        notify('Não foi possível obter a localização. Verifica as permissões.');
-      }, {enableHighAccuracy:true, timeout:15000});
-    });
-
-    document.getElementById('zoomIn').onclick = () => map.zoomIn();
-    document.getElementById('zoomOut').onclick = () => map.zoomOut();
-
-    document.querySelectorAll('[data-page]').forEach(button => {
-      button.addEventListener('click', () => {
-        document.querySelectorAll('[data-page]').forEach(item => item.classList.remove('active'));
-        document.querySelectorAll(`[data-page="${button.dataset.page}"]`).forEach(item => item.classList.add('active'));
-
-        if (button.dataset.page !== 'Mapa') {
-          notify(button.dataset.page + ' será desenvolvido na próxima etapa.');
-        }
-      });
-    });
-
-    document.getElementById('searchInput').addEventListener('keydown', event => {
-      if (event.key === 'Enter' && event.target.value.trim()) {
-        notify('A pesquisa de locais será ligada na próxima etapa.');
+      },
+      () => {
+        alert("Não foi possível obter a localização. Verifica as permissões do navegador.");
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 10000
       }
+    );
+  });
+
+  // NAVEGAÇÃO
+  function showPage(name) {
+    document.querySelectorAll(".page").forEach(page => {
+      page.classList.remove("active");
     });
 
-    map.on('error', () => {
-      notify('O mapa está a carregar. Verifica a ligação à Internet.');
+    document.querySelectorAll(".nav-button").forEach(button => {
+      button.classList.toggle(
+        "active",
+        button.dataset.page === name
+      );
     });
-  </script>
+
+    const page = document.getElementById(name + "Page");
+    if (page) page.classList.add("active");
+
+    if (name === "map") {
+      setTimeout(() => map.resize(), 100);
+    }
+  }
+
+  document.querySelectorAll(".nav-button").forEach(button => {
+    button.addEventListener("click", () => {
+      showPage(button.dataset.page);
+    });
+  });
+
+  document.getElementById("quickProfile").addEventListener("click", () => {
+    showPage("profile");
+  });
+
+  document.getElementById("notificationButton").addEventListener("click", () => {
+    alert("As tuas notificações aparecerão aqui.");
+  });
+
+  document.getElementById("addFriendButton").addEventListener("click", () => {
+    alert("A funcionalidade de adicionar amigos será ligada ao sistema de contas.");
+  });
+
+  document.getElementById("editProfile").addEventListener("click", () => {
+    alert("A edição do perfil será ativada quando criarmos as contas.");
+  });
+
+  // ATALHO PARA NAVEGAÇÃO ENTRE PÁGINAS
+  window.showPage = showPage;
+</script>
+
 </body>
 </html>
