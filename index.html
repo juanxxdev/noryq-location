@@ -1,0 +1,529 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1110">
+  <title>NORYQ — Stay connected</title>
+
+  <link href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css" rel="stylesheet">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg:#0b1110;
+      --panel:#111a17;
+      --panel2:#17221e;
+      --line:#25342e;
+      --green:#19b982;
+      --green2:#087b58;
+      --white:#f4f8f5;
+      --muted:#91a39a;
+      --gold:#d8b477;
+    }
+
+    * { box-sizing:border-box; margin:0; padding:0; }
+
+    body {
+      background:var(--bg);
+      color:var(--white);
+      font-family:'DM Sans',sans-serif;
+      overflow:hidden;
+    }
+
+    button,input { font:inherit; }
+    button { cursor:pointer; }
+
+    .app {
+      display:grid;
+      grid-template-columns:265px 1fr;
+      height:100dvh;
+      min-height:500px;
+    }
+
+    .sidebar {
+      background:var(--panel);
+      border-right:1px solid var(--line);
+      padding:25px 17px;
+      display:flex;
+      flex-direction:column;
+      z-index:5;
+    }
+
+    .brand {
+      font-size:28px;
+      font-weight:800;
+      letter-spacing:2px;
+      padding:0 12px 30px;
+    }
+
+    .brand span { color:var(--green); }
+
+    .profile {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:15px;
+      background:var(--panel2);
+      margin-bottom:27px;
+    }
+
+    .avatar {
+      width:39px;
+      height:39px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      background:#24483a;
+      color:#a5f2d0;
+      font-weight:700;
+    }
+
+    .profile-name { font-size:13px; font-weight:700; }
+    .profile-status { color:var(--muted); font-size:11px; margin-top:3px; }
+
+    .label {
+      color:#71857a;
+      font-size:10px;
+      letter-spacing:1.6px;
+      font-weight:700;
+      padding:0 12px;
+      margin-bottom:10px;
+    }
+
+    .nav { display:grid; gap:5px; }
+
+    .nav button {
+      background:transparent;
+      border:0;
+      color:#a4b2aa;
+      text-align:left;
+      padding:13px 14px;
+      border-radius:11px;
+      display:flex;
+      align-items:center;
+      gap:13px;
+      font-size:13px;
+      transition:.2s;
+    }
+
+    .nav button:hover,.nav button.active {
+      background:#1b3027;
+      color:#70e1b4;
+    }
+
+    .nav-icon { width:20px; font-size:17px; text-align:center; }
+
+    .sidebar-bottom { margin-top:auto; }
+
+    .privacy {
+      background:#17251e;
+      border:1px solid #284334;
+      border-radius:13px;
+      padding:14px;
+    }
+
+    .privacy strong { font-size:12px; }
+    .privacy p { color:var(--muted); font-size:11px; line-height:1.5; margin-top:6px; }
+
+    .main { position:relative; min-width:0; overflow:hidden; }
+
+    #map {
+      position:absolute;
+      inset:0;
+      background:#17251f;
+    }
+
+    .map-overlay {
+      position:absolute;
+      z-index:2;
+      pointer-events:none;
+      inset:0;
+      padding:25px;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar {
+      pointer-events:auto;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+    }
+
+    .heading {
+      background:#0d1713eF;
+      border:1px solid #34463d;
+      border-radius:15px;
+      padding:14px 18px;
+      backdrop-filter:blur(15px);
+    }
+
+    .heading h1 { font-size:18px; font-weight:700; }
+    .heading p { font-size:11px; color:var(--muted); margin-top:4px; }
+
+    .search {
+      display:flex;
+      align-items:center;
+      gap:9px;
+      width:min(300px,45%);
+      padding:13px 15px;
+      background:#101a16ed;
+      border:1px solid #34463d;
+      border-radius:13px;
+      color:var(--muted);
+      backdrop-filter:blur(15px);
+    }
+
+    .search input {
+      border:0;
+      outline:0;
+      background:transparent;
+      color:white;
+      width:100%;
+      font-size:12px;
+    }
+
+    .map-tools {
+      pointer-events:auto;
+      align-self:flex-end;
+      margin-top:auto;
+      display:grid;
+      gap:9px;
+    }
+
+    .map-tool {
+      width:45px;
+      height:45px;
+      border:1px solid #3a4b42;
+      border-radius:13px;
+      color:white;
+      background:#101a16ed;
+      font-size:19px;
+      backdrop-filter:blur(15px);
+      transition:.2s;
+    }
+
+    .map-tool:hover { border-color:var(--green); color:var(--green); }
+
+    .bottom-panel {
+      pointer-events:auto;
+      position:absolute;
+      bottom:25px;
+      left:25px;
+      width:min(360px,calc(100% - 105px));
+      background:#101a16ed;
+      border:1px solid #35473d;
+      border-radius:17px;
+      padding:17px;
+      backdrop-filter:blur(18px);
+      box-shadow:0 15px 50px #0005;
+    }
+
+    .panel-heading {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:15px;
+    }
+
+    .panel-heading strong { font-size:13px; }
+    .count { color:var(--muted); font-size:11px; }
+
+    .member {
+      display:flex;
+      align-items:center;
+      gap:11px;
+      padding:10px 0;
+      border-top:1px solid #28372f;
+    }
+
+    .member .avatar { width:35px; height:35px; font-size:12px; }
+    .member-info { flex:1; }
+    .member-name { font-size:12px; font-weight:600; }
+    .member-detail { color:var(--muted); font-size:10px; margin-top:3px; }
+
+    .private-dot {
+      width:7px;
+      height:7px;
+      background:#8b9b91;
+      border-radius:50%;
+    }
+
+    .streak {
+      margin-top:12px;
+      border-radius:12px;
+      background:#25251d;
+      border:1px solid #4b3b24;
+      padding:12px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .streak strong { color:var(--gold); font-size:13px; }
+    .streak span { font-size:11px; color:#b6a487; }
+
+    .toast {
+      position:fixed;
+      z-index:20;
+      bottom:25px;
+      left:50%;
+      transform:translate(-50%,20px);
+      opacity:0;
+      pointer-events:none;
+      background:#17251e;
+      border:1px solid #3b5948;
+      border-radius:12px;
+      padding:13px 18px;
+      font-size:12px;
+      transition:.25s;
+      box-shadow:0 10px 35px #0008;
+      width:max-content;
+      max-width:90%;
+    }
+
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+
+    .mobile-brand { display:none; }
+
+    @media(max-width:760px) {
+      .app { display:block; }
+      .sidebar { display:none; }
+      .main { height:100dvh; }
+      .map-overlay { padding:15px; padding-bottom:85px; }
+      .topbar { align-items:flex-start; }
+      .heading { padding:12px; }
+      .heading h1 { font-size:15px; }
+      .heading p { font-size:10px; }
+      .search { width:45px; height:43px; padding:12px; }
+      .search input { display:none; }
+      .bottom-panel {
+        bottom:14px;
+        left:14px;
+        width:calc(100% - 80px);
+        padding:13px;
+      }
+      .map-tools { margin-bottom:0; }
+      .map-tool { width:41px; height:41px; }
+      .member { padding:7px 0; }
+      .streak { padding:9px; }
+      .mobile-nav {
+        position:fixed;
+        z-index:10;
+        bottom:0;
+        left:0;
+        right:0;
+        height:67px;
+        padding-bottom:env(safe-area-inset-bottom);
+        background:#101a16f5;
+        border-top:1px solid var(--line);
+        display:flex;
+        justify-content:space-around;
+        align-items:center;
+        backdrop-filter:blur(15px);
+      }
+      .mobile-nav button {
+        border:0;
+        background:transparent;
+        color:#91a39a;
+        display:grid;
+        gap:3px;
+        justify-items:center;
+        font-size:10px;
+      }
+      .mobile-nav button.active { color:var(--green); }
+      .mobile-nav span { font-size:19px; }
+      .map-overlay { padding-bottom:85px; }
+    }
+
+    @media(min-width:761px) {
+      .mobile-nav { display:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">NORYQ<span>.</span></div>
+
+      <div class="profile">
+        <div class="avatar">N</div>
+        <div>
+          <div class="profile-name">O teu perfil</div>
+          <div class="profile-status">Bem-vindo à NORYQ</div>
+        </div>
+      </div>
+
+      <div class="label">ESPAÇO PESSOAL</div>
+      <nav class="nav">
+        <button class="active" data-page="Mapa"><span class="nav-icon">◎</span>Mapa</button>
+        <button data-page="Círculos"><span class="nav-icon">♧</span>Círculos</button>
+        <button data-page="Atividade"><span class="nav-icon">◷</span>Atividade</button>
+        <button data-page="Streaks"><span class="nav-icon">♨</span>Streaks</button>
+      </nav>
+
+      <div style="height:25px"></div>
+      <div class="label">CONTA</div>
+      <nav class="nav">
+        <button data-page="Perfil"><span class="nav-icon">◉</span>Perfil</button>
+        <button data-page="Definições"><span class="nav-icon">⚙</span>Definições</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy">
+          <strong>◈ A tua privacidade importa</strong>
+          <p>A localização só será partilhada quando autorizares. Tu controlas quem pode vê-la.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="map"></div>
+
+      <div class="map-overlay">
+        <div class="topbar">
+          <div class="heading">
+            <h1>O teu mundo, mais perto.</h1>
+            <p>Bem-vindo à tua NORYQ.</p>
+          </div>
+          <div class="search">
+            <span>⌕</span>
+            <input id="searchInput" placeholder="Pesquisar um lugar...">
+          </div>
+        </div>
+
+        <div class="map-tools">
+          <button class="map-tool" id="locate" title="A minha localização">⌖</button>
+          <button class="map-tool" id="zoomIn" title="Aumentar zoom">＋</button>
+          <button class="map-tool" id="zoomOut" title="Diminuir zoom">－</button>
+        </div>
+
+        <section class="bottom-panel">
+          <div class="panel-heading">
+            <strong>O teu círculo</strong>
+            <span class="count">0 membros ativos</span>
+          </div>
+
+          <div class="member">
+            <div class="avatar">?</div>
+            <div class="member-info">
+              <div class="member-name">Ainda não tens membros</div>
+              <div class="member-detail">Convida pessoas para o teu círculo</div>
+            </div>
+            <div class="private-dot"></div>
+          </div>
+
+          <div class="streak">
+            <strong>🔥 As tuas sequências</strong>
+            <span>Começa uma conexão</span>
+          </div>
+        </section>
+      </div>
+
+      <nav class="mobile-nav">
+        <button class="active" data-page="Mapa"><span>◎</span>Mapa</button>
+        <button data-page="Círculos"><span>♧</span>Círculos</button>
+        <button data-page="Atividade"><span>◷</span>Atividade</button>
+        <button data-page="Perfil"><span>◉</span>Perfil</button>
+      </nav>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+
+  <script>
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [-8.61, 41.15],
+      zoom: 11,
+      pitch: 0,
+      attributionControl: true
+    });
+
+    map.addControl(new maplibregl.NavigationControl({
+      showCompass: true,
+      showZoom: false
+    }), 'bottom-right');
+
+    let userMarker = null;
+    let toastTimer;
+
+    function notify(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    document.getElementById('locate').addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        notify('O teu navegador não suporta localização.');
+        return;
+      }
+
+      notify('A pedir autorização para aceder à tua localização...');
+
+      navigator.geolocation.getCurrentPosition(position => {
+        const coords = [
+          position.coords.longitude,
+          position.coords.latitude
+        ];
+
+        if (userMarker) userMarker.remove();
+
+        const element = document.createElement('div');
+        element.style.cssText = `
+          width:22px;height:22px;border-radius:50%;
+          background:#19b982;border:4px solid white;
+          box-shadow:0 0 0 8px #19b98233,0 3px 15px #0008;
+        `;
+
+        userMarker = new maplibregl.Marker({element})
+          .setLngLat(coords)
+          .setPopup(new maplibregl.Popup().setText('A tua localização neste dispositivo'))
+          .addTo(map);
+
+        map.flyTo({center:coords, zoom:15, duration:1600});
+        notify('Localização obtida. Continua privada neste dispositivo.');
+      }, () => {
+        notify('Não foi possível obter a localização. Verifica as permissões.');
+      }, {enableHighAccuracy:true, timeout:15000});
+    });
+
+    document.getElementById('zoomIn').onclick = () => map.zoomIn();
+    document.getElementById('zoomOut').onclick = () => map.zoomOut();
+
+    document.querySelectorAll('[data-page]').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-page]').forEach(item => item.classList.remove('active'));
+        document.querySelectorAll(`[data-page="${button.dataset.page}"]`).forEach(item => item.classList.add('active'));
+
+        if (button.dataset.page !== 'Mapa') {
+          notify(button.dataset.page + ' será desenvolvido na próxima etapa.');
+        }
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.target.value.trim()) {
+        notify('A pesquisa de locais será ligada na próxima etapa.');
+      }
+    });
+
+    map.on('error', () => {
+      notify('O mapa está a carregar. Verifica a ligação à Internet.');
+    });
+  </script>
+</body>
+</html>
